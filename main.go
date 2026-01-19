@@ -15,14 +15,22 @@ type UserStore struct {
 	urls map[string]*URL
 }
 
-func HelloHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "hello")
+func Index(w http.ResponseWriter, r *http.Request) {
+
+	fmt.Fprintln(w, "Home page")
+}
+func shortenHandler(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
 }
 
 func main() {
 	fmt.Println("running server at 8080")
 
-	http.HandleFunc("/hello", HelloHandler)
+	http.HandleFunc("/", Index)
+	http.HandleFunc("/create-shorten", shortenHandler)
 	http.ListenAndServe(":8080", nil)
 
 }
