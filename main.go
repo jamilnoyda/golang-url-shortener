@@ -16,13 +16,23 @@ type URL struct {
 	ID       string `json:id`
 	ShortURL string `json:short_url`
 }
-type UserStore struct {
+type Store struct {
 	mu   sync.RWMutex
 	urls map[string]*URL
 }
 
 type ShortenRequest struct {
 	URL string `json:"url"`
+}
+
+var store = &Store{
+	urls: make(map[string]*URL),
+}
+
+func (s *Store) saveURL(url *URL) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.urls[url.ShortURL] = url
 }
 
 func generateShortCode(url string) string {
@@ -57,11 +67,12 @@ func shortenHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	shortCode := generateShortCode(req.URL)
+	short := generateShortCode(req.URL)
 	url := &URL{
-		ID:       shortCode,
-		ShortURL: shortCode,
+		ID:       short,
+		ShortURL: short,
 	}
+	store.saveURL(url)
 
 }
 
