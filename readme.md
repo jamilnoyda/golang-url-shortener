@@ -9,3 +9,12 @@
   ```
     curl http://localhost:8080/short
   ```
+
+  docker commands
+
+
+` docker build -t url-shortener .`
+`docker tag url-shortener jamilnoyda/url-shortener:latest`
+`docker push jamilnoyda/url-shortener:latest`
+
+`docker run jamilnoyda/url-shortener:latest`
