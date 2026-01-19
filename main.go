@@ -1,8 +1,12 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"strings"
+	"time"
 
 	"net/http"
 	"sync"
@@ -19,6 +23,12 @@ type UserStore struct {
 
 type ShortenRequest struct {
 	URL string `json:"url"`
+}
+
+func generateShortCode(url string) string {
+	hash := sha256.Sum256([]byte(url + time.Now().String()))
+	encoded := base64.URLEncoding.EncodeToString(hash[:])
+	return encoded[:8]
 }
 
 func Index(w http.ResponseWriter, r *http.Request) {
@@ -40,6 +50,17 @@ func shortenHandler(w http.ResponseWriter, r *http.Request) {
 	if req.URL == "" {
 		http.Error(w, "URL is required", http.StatusBadRequest)
 		return
+	}
+
+	if !strings.HasPrefix(req.URL, "http://") && !strings.HasPrefix(req.URL, "https://") {
+		http.Error(w, "URL must start with http:// or https://", http.StatusBadRequest)
+		return
+	}
+
+	shortCode := generateShortCode(req.URL)
+	url := &URL{
+		ID:       shortCode,
+		ShortURL: shortCode,
 	}
 
 }
