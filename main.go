@@ -43,15 +43,37 @@ func (s *Store) saveURL(url *URL) {
 	s.urls[url.ShortURL] = url
 }
 
+// getURL retrieves a URL by short code
+func (s *Store) getURL(shortCode string) (*URL, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	url, exists := s.urls[shortCode]
+	return url, exists
+}
+
 func generateShortCode(url string) string {
 	hash := sha256.Sum256([]byte(url + time.Now().String()))
 	encoded := base64.URLEncoding.EncodeToString(hash[:])
 	return encoded[:8]
 }
 
+// get short url
 func Index(w http.ResponseWriter, r *http.Request) {
 
-	fmt.Fprintln(w, "Home page")
+	shortCode := strings.TrimPrefix(r.URL.Path, "/")
+	if shortCode == "" {
+		http.Error(w, "Short code is required", http.StatusBadRequest)
+		return
+	}
+
+	url, exists := store.getURL(shortCode)
+	if !exists {
+		http.Error(w, "URL not found", http.StatusNotFound)
+		return
+	}
+	json.NewEncoder(w).Encode(url)
+	w.WriteHeader(http.StatusCreated)
+
 }
 func shortenHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
