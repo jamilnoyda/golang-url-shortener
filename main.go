@@ -27,6 +27,12 @@ type ShortenRequest struct {
 	URL string `json:"url"`
 }
 
+type ShortenResponse struct {
+	ShortURL    string `json:"short_url"`
+	ShortCode   string `json:"short_code"`
+	OriginalURL string `json:"original_url"`
+}
+
 var store = &Store{
 	urls: make(map[string]*URL),
 }
@@ -77,6 +83,16 @@ func shortenHandler(w http.ResponseWriter, r *http.Request) {
 		CreatedAt:   time.Now(),
 	}
 	store.saveURL(url)
+	baseURL := "http://localhost:8080"
+	response := ShortenResponse{
+		ShortURL:    baseURL + "/" + short,
+		ShortCode:   short,
+		OriginalURL: req.URL,
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(response)
 
 }
 
