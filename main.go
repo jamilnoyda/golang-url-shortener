@@ -24,6 +24,8 @@ func shortenHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 		return
 	}
+	fmt.Fprintln(w, "url page")
+
 }
 
 func main() {
