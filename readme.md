@@ -30,7 +30,7 @@
   - https://hub.docker.com/repository/docker/jamilnoyda/url-shortener/tags
   - https://github.com/jamilnoyda/golang-url-shortener
   -  mutex locking for Thread-safe
-  -  
+  - neat and clean code
 
 ## scope of improvement
   - need to write test cases
