@@ -13,8 +13,10 @@ import (
 )
 
 type URL struct {
-	ID       string `json:id`
-	ShortURL string `json:short_url`
+	ID          string    `json:"id"`
+	ShortURL    string    `json:"short_url"`
+	OriginalURL string    `json:"original_url"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 type Store struct {
 	mu   sync.RWMutex
@@ -69,8 +71,10 @@ func shortenHandler(w http.ResponseWriter, r *http.Request) {
 
 	short := generateShortCode(req.URL)
 	url := &URL{
-		ID:       short,
-		ShortURL: short,
+		ID:          short,
+		ShortURL:    short,
+		OriginalURL: req.URL,
+		CreatedAt:   time.Now(),
 	}
 	store.saveURL(url)
 
